@@ -1,2 +1,0 @@
-``safe_int``: return the default for infinite floats, instead of raising an ``OverflowError``.
-@jladage
