@@ -1,0 +1,3 @@
+``munge_search_term``: add the wildcard only to terms with at least 4 characters and to the last term.
+Short wildcards like ``in*`` matched too many words and distorted the ranking of search results.
+[petschki]
