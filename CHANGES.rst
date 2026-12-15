@@ -8,6 +8,16 @@ Changelog
 
 .. towncrier release notes start
 
+3.1.3 (2026-12-15)
+------------------
+
+Bug fixes:
+
+
+- ``safe_int``: return the default for infinite floats, instead of raising an ``OverflowError``.
+  @jladage (#4410)
+
+
 3.1.2 (2026-01-12)
 ------------------
 
