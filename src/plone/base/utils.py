@@ -675,6 +675,8 @@ def boolean_value(value, default: bool | None = None) -> bool:
 # multi-space, so called 'waji-kankaku', unicode u'\u3000'
 MULTISPACE = "\u3000"
 BAD_CHARS = ("?", "-", "+", "*", MULTISPACE)
+# Shorter terms match too many words when used as a prefix.
+MIN_WILDCARD_LENGTH = 4
 
 
 def _search_quote_chars(s):
@@ -698,8 +700,10 @@ def _search_quote(term):
 def munge_search_term(query):
     """Munge a search query for ZCTextIndex.
 
-    Splits the query into individual terms, adds wildcard ``*`` suffix
-    to each unquoted term for prefix matching, and joins with ``AND``.
+    Splits the query into individual terms and joins them with ``AND``.
+    Unquoted terms with at least ``MIN_WILDCARD_LENGTH`` characters get a
+    wildcard ``*`` suffix for prefix matching. The last unquoted term always
+    gets one, whatever its length, to support search-as-you-type.
     Quoted phrases are left intact. Boolean operators (and/or/not) are
     quoted to prevent ZCTextIndex from interpreting them as logical atoms.
     """
@@ -718,14 +722,12 @@ def munge_search_term(query):
             continue
         r.append(f'"{clean_qp}"')
 
-    for term in query.strip().split():
-        quoted = _search_quote(term)
-        # Add wildcard for prefix matching, but not for terms that
-        # were quoted (boolean operators like "and"/"or"/"not", or
-        # terms with parentheses) — wildcard on quoted terms is
-        # invalid ZCTextIndex syntax.
-        if quoted.startswith('"'):
-            r.append(quoted)
-        else:
-            r.append(quoted + "*")
+    # Terms that were quoted (boolean operators like "and"/"or"/"not", or terms
+    # with parentheses) never get a wildcard: it is invalid ZCTextIndex syntax.
+    terms = [_search_quote(term) for term in query.split()]
+    unquoted = [i for i, term in enumerate(terms) if not term.startswith('"')]
+    for i in unquoted:
+        if len(terms[i]) >= MIN_WILDCARD_LENGTH or i == unquoted[-1]:
+            terms[i] += "*"
+    r.extend(terms)
     return " AND ".join(r)

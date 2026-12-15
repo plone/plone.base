@@ -391,11 +391,11 @@ class DefaultUtilsTests(unittest.TestCase):
             (
                 # mix quoting and unquoted
                 'let\'s eat some "ham and eggs " without spam ',
-                '"ham and eggs" AND let\'s* AND eat* AND some* AND without* AND spam*',
+                '"ham and eggs" AND let\'s* AND eat AND some* AND without* AND spam*',
             ),
             (
                 'test "Welcome" to "Plone" retest',
-                '"Welcome" AND "Plone" AND test* AND to* AND retest*',
+                '"Welcome" AND "Plone" AND test* AND to AND retest*',
             ),
             (
                 # parentheses
@@ -405,7 +405,7 @@ class DefaultUtilsTests(unittest.TestCase):
             (
                 # special keywords
                 "spam or not ham and eggs",
-                'spam* AND "or" AND "not" AND ham* AND "and" AND eggs*',
+                'spam* AND "or" AND "not" AND ham AND "and" AND eggs*',
             ),
             (
                 # bad characters
@@ -416,6 +416,41 @@ class DefaultUtilsTests(unittest.TestCase):
                 # weird input
                 'test ""Welcome" to "Plone"" retest',
                 '"to" AND test* AND WelcomePlone* AND retest*',
+            ),
+            (
+                # no wildcard for short terms (issue #4413)
+                "financial interests in public entities",
+                "financial* AND interests* AND in AND public* AND entities*",
+            ),
+            (
+                # three characters are too short, four are enough
+                "egg eggs spam",
+                "egg AND eggs* AND spam*",
+            ),
+            (
+                # the last term always gets a wildcard
+                "financial in",
+                "financial* AND in*",
+            ),
+            (
+                # a single short term is also the last term
+                "e",
+                "e*",
+            ),
+            (
+                # the last unquoted term counts, not a trailing operator
+                "egg ham and",
+                'egg AND ham* AND "and"',
+            ),
+            (
+                # the last unquoted term counts, not a trailing parenthesis
+                "egg ham (spam)",
+                'egg AND ham* AND "("spam")"',
+            ),
+            (
+                # only an operator
+                "and",
+                '"and"',
             ),
         ]
 
