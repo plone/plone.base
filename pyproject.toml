@@ -10,7 +10,7 @@ requires = ["setuptools>=68.2,<83", "wheel"]
 
 [project]
 name = "plone.base"
-version = "4.0.4.dev0"
+version = "4.1.0.dev0"
 description = "Plone Interface contracts, plus basic features and utilities"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -44,6 +44,8 @@ dependencies = [
     "plone.z3cform",
     "Products.CMFCore",
     "Products.CMFDynamicViewFTI",
+    "requests",
+    "urllib3>=2",
     "Zope",
 ]
 keywords = ["Plone"]
