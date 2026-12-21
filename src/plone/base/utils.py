@@ -85,10 +85,13 @@ def safe_int(value, default=0):
 
     >>> safe_int(None, default=-1)
     -1
+
+    >>> safe_int(float("inf"))
+    0
     """
     try:
         return int(value)
-    except (ValueError, TypeError):
+    except (OverflowError, TypeError, ValueError):
         return default
 
 
